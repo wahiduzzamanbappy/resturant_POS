@@ -6,10 +6,12 @@ import 'package:supershop_app/services/printing/pdf_receipt.dart';
 
 Future<void> printOrder(RestaurantStore s, Map<String, dynamic> o,
     {bool kitchen = false, bool forcePdf = false}) async {
-  if (!kitchen && o['status'] != 'Paid')
+  if (!kitchen && o['status'] != 'Paid') {
     throw StateError('Only paid orders can print a sales receipt');
-  if (['Cancelled', 'Refunded'].contains(o['status']))
+  }
+  if (['Cancelled', 'Refunded'].contains(o['status'])) {
     throw StateError('Cancelled orders cannot be printed');
+  }
   if (!forcePdf && s.printMode == 'Bluetooth') {
     await bluetoothPrint(s, receiptLines(s, o, kitchen: kitchen),
         qrData: !kitchen && s.showQrOnReceipt

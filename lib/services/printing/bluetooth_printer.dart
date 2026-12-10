@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:supershop_app/data/restaurant_store.dart';
 
+import 'package:supershop_app/services/printing/receipt_text.dart';
+
 const printerChannel = MethodChannel('restaurant_pos/bluetooth');
 
 Future<List<Map<String, dynamic>>> pairedPrinters() async =>
@@ -13,7 +15,10 @@ Future<List<Map<String, dynamic>>> pairedPrinters() async =>
 Uint8List escPosBytes(List<String> lines, int width, {String? qrData}) {
   final cols = width == 58 ? 32 : 48;
   final out = <int>[27, 64];
-  for (final line in lines) {
+  // Defer the developer footer until after the optional QR code.
+  final hasDeveloperFooter = lines.isNotEmpty && lines.last == developerFooter;
+  final body = hasDeveloperFooter ? lines.take(lines.length - 1) : lines;
+  for (final line in body) {
     if (line.codeUnits.any((c) => c > 127 || (c < 32 && c != 10 && c != 13))) {
       throw StateError(
           'Bluetooth text printing requires ASCII text. Use PDF printing for non-ASCII characters.');
@@ -39,6 +44,12 @@ Uint8List escPosBytes(List<String> lines, int width, {String? qrData}) {
     out.addAll([29, 40, 107, length % 256, length ~/ 256, 49, 80, 48, ...data]);
     out.addAll(
         [29, 40, 107, 3, 0, 49, 81, 48, 10, 27, 97, 0]); // print, left align
+  }
+  if (hasDeveloperFooter) {
+    // Normal character size, Font B, centered; bypass Font A wrapping.
+    out.addAll([29, 33, 0, 27, 97, 1, 27, 77, 1]);
+    out.addAll(ascii.encode(developerFooter));
+    out.addAll([10, 27, 77, 0, 27, 97, 0]);
   }
   out.addAll([10, 10, 10]);
   return Uint8List.fromList(out);

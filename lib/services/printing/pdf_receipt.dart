@@ -10,6 +10,7 @@ Future<Uint8List> buildReceiptPdf(RestaurantStore s, Map<String, dynamic> o,
   final format = PdfPageFormat(width, 297 * PdfPageFormat.mm,
       marginAll: 3 * PdfPageFormat.mm);
   final b = s.bill(o);
+  final bin = (o['bin'] ?? '').toString().trim();
   final qrData = (o['receiptQr'] ?? s.receiptQr(o)).toString();
 
   doc.addPage(
@@ -36,9 +37,10 @@ Future<Uint8List> buildReceiptPdf(RestaurantStore s, Map<String, dynamic> o,
           ),
         ),
         pw.Divider(),
-        pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [pw.Text('Invoice:'), pw.Text(o['id'].toString())]),
+        if (kitchen)
+          pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [pw.Text('Invoice:'), pw.Text(o['id'].toString())]),
         pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [pw.Text('Order Type:'), pw.Text(o['type'].toString())]),
@@ -69,6 +71,10 @@ Future<Uint8List> buildReceiptPdf(RestaurantStore s, Map<String, dynamic> o,
               .split('.')
               .first)
         ]),
+        if (!kitchen) ...[
+          pw.Text('BIN NO: ${bin.isEmpty ? 'Applied' : bin}'),
+          pw.Text('Number of Guest: ${o['guestCount'] ?? 1}'),
+        ],
         pw.SizedBox(height: 8),
         pw.Table(
           border: const pw.TableBorder(
@@ -190,6 +196,12 @@ Future<Uint8List> buildReceiptPdf(RestaurantStore s, Map<String, dynamic> o,
           pw.SizedBox(height: 8),
           pw.Center(
               child: pw.Text((o['footer'] ?? s.footer).toString(),
+                  textAlign: pw.TextAlign.center)),
+          pw.SizedBox(height: 4),
+          pw.Center(
+              child: pw.Text('Developed by : http://giantssoft.com/',
+                  style: const pw.TextStyle(fontSize: 7),
+                  maxLines: 1,
                   textAlign: pw.TextAlign.center)),
         ]
       ],
