@@ -10,8 +10,10 @@ import 'package:supershop_app/features/pos/widgets/order_line_tile.dart';
 class PosOrderPanel extends StatelessWidget {
   const PosOrderPanel(
       {super.key, required this.controller, required this.order});
+
   final WorkspaceController controller;
   final Map<String, dynamic>? order;
+
   @override
   Widget build(BuildContext context) {
     final o = order;
@@ -189,8 +191,11 @@ class PosOrderPanel extends StatelessWidget {
                   OutlinedButton(
                       onPressed: controller.busy
                           ? null
-                          : () => controller.printSafe(o,
-                              kitchen: o['status'] != 'Paid', forcePdf: true),
+                          : () => controller.printSafe(
+                                o,
+                                kitchen: o['status'] != 'Paid',
+                                forcePdf: true,
+                              ),
                       child: const Text('Print PDF')),
                 if (o['status'] == 'Paid')
                   OutlinedButton(

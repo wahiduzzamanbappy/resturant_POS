@@ -4,7 +4,7 @@ const developerFooter = 'Developed by : http://giantssoft.com/';
 
 // Fixed-width thermal receipt: 32 columns (58 mm), 48 (80 mm).
 List<String> receiptLines(RestaurantStore s, Map<String, dynamic> o,
-    {bool kitchen = false}) {
+    {bool kitchen = false, DateTime? printTime}) {
   final cols = s.paperWidth == 58 ? 32 : 48;
   final result = <String>[];
   final rule = List.filled(cols, '-').join();
@@ -68,7 +68,7 @@ List<String> receiptLines(RestaurantStore s, Map<String, dynamic> o,
   if (kitchen) left('Invoice: ${o['id']}');
   left('Order Type: ${o['type']}');
   left('Order Time: ${dateText(o['transactionTime'] ?? o['created'])}');
-  left('Print Time: ${dateText(DateTime.now().toIso8601String())}');
+  left('Print Time: ${dateText((printTime ?? DateTime.now()).toIso8601String())}');
   if (!kitchen && o['paidAt'] != null) {
     left('Bill Time: ${dateText(o['paidAt'])}');
   }
